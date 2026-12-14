@@ -1,0 +1,110 @@
+name: Build Hipercool + Hanami Heaven
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the library
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Check out the extension source project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: davisinho456799-svg/hipercool-mihon
+          ref: feature/hanami-heaven-combined
+          path: hipercool-mihon
+          persist-credentials: false
+
+      - name: Check out the pinned Keiyoushi build base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: keiyoushi/extensions-source
+          ref: main
+          path: extensions-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select the tested upstream revision
+        working-directory: extensions-source
+        run: |
+          revision="$(tr -d '\r\n' < ../hipercool-mihon/official-revision.txt)"
+          git checkout "$revision"
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Add the combined extension module
+        run: |
+          mkdir -p extensions-source/src/pt extensions-source/lib
+          cp -R hipercool-mihon/extension/src/pt/hipercoolcustom extensions-source/src/pt/
+          cp -R hipercool-mihon/extension/lib/hipercool-mihon-api extensions-source/lib/
+
+      - name: Validate source and link compatibility
+        working-directory: extensions-source
+        run: |
+          python ../hipercool-mihon/scripts/validate_source.py
+
+      - name: Format the extension module
+        working-directory: extensions-source
+        run: ./gradlew --no-daemon :src:pt:hipercoolcustom:spotlessApply
+
+      - name: Prepare the permanent signing key
+        env:
+          SIGNING_CONFIG: ${{ secrets.SIGNING_CONFIG }}
+        run: |
+          if [ -z "$SIGNING_CONFIG" ]; then
+            echo "Missing repository secret SIGNING_CONFIG. Configure it before building a signed APK."
+            exit 1
+          fi
+          python hipercool-mihon/scripts/prepare_signing.py
+
+      - name: Build signed release APK
+        working-directory: extensions-source
+        run: |
+          trap 'rm -f signingkey.jks signing.env' EXIT
+          source signing.env
+          test -n "$ALIAS" && test -n "$KEY_STORE_PASSWORD" && test -n "$KEY_PASSWORD"
+          ./gradlew --no-daemon :src:pt:hipercoolcustom:assembleRelease
+
+      - name: Verify APK signature and metadata
+        run: |
+          APK=$(find extensions-source/src/pt/hipercoolcustom/build/outputs/apk/release -name '*.apk' -print -quit)
+          INFO=$(find extensions-source/src/pt/hipercoolcustom/build -name 'keiyoushi-source-info.json' -print -quit)
+          SIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name apksigner -print -quit)
+          test -n "$APK" && test -n "$INFO" && test -x "$SIGNER"
+          "$SIGNER" verify --print-certs "$APK" > "$RUNNER_TEMP/apksigner.txt"
+          ACTUAL=$(awk -F': ' '/certificate SHA-256 digest:/ {print tolower($NF); exit}' "$RUNNER_TEMP/apksigner.txt")
+          EXPECTED=$(tr -d '\r\n' < hipercool-mihon/signing-key-fingerprint.txt)
+          if [ -z "$EXPECTED" ] || [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "Signing certificate fingerprint mismatch."
+            exit 1
+          fi
+          python hipercool-mihon/scripts/validate_build.py "$INFO" "$APK"
+
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f extensions-source/signingkey.jks extensions-source/signing.env
+
+      - name: Upload APK and build metadata
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hipercool-hanami-mihon-apk
+          path: |
+            extensions-source/src/pt/hipercoolcustom/build/outputs/apk/release/*.apk
+            extensions-source/src/pt/hipercoolcustom/build/outputs/jar/release/*.jar
+            extensions-source/src/pt/hipercoolcustom/build/keiyoushi-source-info.json
+          if-no-files-found: error
+          retention-days: 14
