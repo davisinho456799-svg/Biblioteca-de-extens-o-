@@ -1,0 +1,32 @@
+{
+  "name": "Hipercool + Hanami Heaven",
+  "badgeLabel": "HIPER",
+  "signingKey": "b7451d986acdbaa8354be1876f6410fd9406325d248765dafc3f58726d51c615",
+  "contact": {
+    "website": "https://github.com/davisinho456799-svg/hipercool-mihon"
+  },
+  "extensionList": {
+    "extensions": [
+      {
+        "name": "Hipercool + Hanami Heaven",
+        "packageName": "eu.kanade.tachiyomi.extension.pt.hipercoolcustom",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/apk/tachiyomi-pt.hipercoolcustom-v1.6.16.apk",
+          "jarUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/jar/tachiyomi-pt.hipercoolcustom-v1.6.16.jar"
+        },
+        "extensionLib": "1.6",
+        "versionCode": "106016",
+        "versionName": "1.6.16",
+        "contentWarning": "CONTENT_WARNING_NSFW",
+        "sources": [
+          {
+            "id": "8732146057193845021",
+            "name": "Hipercool + Hanami Heaven",
+            "language": "pt-BR",
+            "homeUrl": "https://lerhentais.com"
+          }
+        ]
+      }
+    ]
+  }
+}
