@@ -12,6 +12,7 @@
         "packageName": "eu.kanade.tachiyomi.extension.pt.hipercoolcustom",
         "resources": {
           "apkUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/apk/tachiyomi-pt.hipercoolcustom-v1.6.17.apk",
+          "iconUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/icon/hiper.png",
           "jarUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/jar/tachiyomi-pt.hipercoolcustom-v1.6.17.jar"
         },
         "extensionLib": "1.6",
