@@ -11,13 +11,13 @@
         "name": "Hipercool + Hanami Heaven",
         "packageName": "eu.kanade.tachiyomi.extension.pt.hipercoolcustom",
         "resources": {
-          "apkUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/apk/tachiyomi-pt.hipercoolcustom-v1.6.30.apk",
+          "apkUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/apk/tachiyomi-pt.hipercoolcustom-v1.6.31.apk",
           "iconUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/icon/hiper.png",
-          "jarUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/jar/tachiyomi-pt.hipercoolcustom-v1.6.30.jar"
+          "jarUrl": "https://raw.githubusercontent.com/davisinho456799-svg/Biblioteca-de-extens-o-/main/repo/jar/tachiyomi-pt.hipercoolcustom-v1.6.31.jar"
         },
         "extensionLib": "1.6",
-        "versionCode": "106030",
-        "versionName": "1.6.30",
+        "versionCode": "106031",
+        "versionName": "1.6.31",
         "contentWarning": "CONTENT_WARNING_NSFW",
         "sources": [
           {
